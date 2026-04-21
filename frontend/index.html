@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco-Climate Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #060d1a;
+  --bg2:     #080f20;
+  --bg3:     #0b1526;
+  --card:    #0d1b2e;
+  --card2:   #0f2035;
+  --accent:  #00d2be;
+  --accent2: #00ffea;
+  --dim:     rgba(0,210,190,0.15);
+  --border:  rgba(0,210,190,0.2);
+  --text1:   #e0eeff;
+  --text2:   #5a7a9a;
+  --text3:   #2a4060;
+  --r:       12px;
+  --rl:      20px;
+  --font-h:  'Orbitron', monospace;
+  --font-m:  'Share Tech Mono', monospace;
+  --font-b:  'Exo 2', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text1); font-family: var(--font-b); overflow-x: hidden; }
+
+/* ── Grid background ─────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,210,190,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,210,190,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* ── Page system ─────────────────────────────────────────── */
+.page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.page.active { display: flex; flex-direction: column; }
+
+/* ── Side nav dots ───────────────────────────────────────── */
+.side-dots {
+  position: fixed; right: 20px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 10px; z-index: 100;
+}
+.side-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text3); cursor: pointer;
+  transition: all 0.3s; border: 1px solid transparent;
+}
+.side-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.side-dot:hover  { background: var(--accent); opacity: 0.7; }
+
+/* ═══════════════════════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════════════════════ */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes glow     { 0%,100%{text-shadow:0 0 20px rgba(0,210,190,0.5)} 50%{text-shadow:0 0 40px rgba(0,210,190,0.9)} }
+@keyframes pulse    { 0%,100%{opacity:0.4;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+@keyframes hexFloat { 0%,100%{transform:translateY(0)rotate(0deg)} 50%{transform:translateY(-12px)rotate(3deg)} }
+@keyframes scanline { 0%{top:-100%} 100%{top:200%} }
+@keyframes borderPulse { 0%,100%{border-color:rgba(0,210,190,0.2)} 50%{border-color:rgba(0,210,190,0.6)} }
+@keyframes spin     { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE 1 — LANDING
+═══════════════════════════════════════════════════════════ */
+#page-landing {
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 80% 60% at 50% 10%, #071a2e 0%, var(--bg) 60%);
+}
+
+.landing-inner { text-align: center; max-width: 900px; padding: 40px 20px; }
+
+.landing-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-m); font-size: 0.72rem; color: var(--accent);
+  letter-spacing: 3px; text-transform: uppercase;
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: 6px 18px; margin-bottom: 32px;
+  animation: fadeIn 0.8s ease both;
+}
+.landing-badge::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); animation: pulse 1.5s ease-in-out infinite;
+}
+
+.landing-title {
+  font-family: var(--font-h); font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 900; letter-spacing: 4px; line-height: 1;
+  text-transform: uppercase; margin-bottom: 8px;
+  color: var(--text1);
+  animation: fadeUp 0.8s ease 0.1s both;
+}
+.landing-title-accent {
+  font-family: var(--font-h); font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 900; letter-spacing: 4px;
+  color: var(--accent); display: block;
+  animation: fadeUp 0.8s ease 0.2s both, glow 3s ease-in-out infinite 1s;
+}
+.landing-sub {
+  font-family: var(--font-m); font-size: 0.85rem; color: var(--text2);
+  letter-spacing: 4px; text-transform: uppercase;
+  margin: 20px 0 6px;
+  animation: fadeUp 0.8s ease 0.25s both;
+}
+.landing-divider {
+  width: 120px; height: 1px; margin: 12px auto 32px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: fadeIn 0.8s ease 0.3s both;
+}
+
+.landing-live-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-m); font-size: 0.72rem; color: var(--accent);
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: 6px 20px; margin-bottom: 48px;
+  animation: fadeIn 1s ease 0.35s both, borderPulse 2s ease-in-out infinite 1s;
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1s infinite; }
+
+/* ── Hexagon module icons ─────────────────────────────────── */
+.hex-row {
+  display: flex; justify-content: center; gap: 24px;
+  flex-wrap: wrap; margin-bottom: 48px;
+  animation: fadeUp 0.8s ease 0.4s both;
+}
+.hex-item { text-align: center; cursor: pointer; }
+.hex-wrap {
+  width: 100px; height: 116px;
+  position: relative; margin: 0 auto 10px;
+  animation: hexFloat 4s ease-in-out infinite;
+}
+.hex-wrap:nth-child(1) { animation-delay: 0s; }
+.hex-item:nth-child(2) .hex-wrap { animation-delay: 0.3s; }
+.hex-item:nth-child(3) .hex-wrap { animation-delay: 0.6s; }
+.hex-item:nth-child(4) .hex-wrap { animation-delay: 0.9s; }
+.hex-item:nth-child(5) .hex-wrap { animation-delay: 1.2s; }
+.hex-item:nth-child(6) .hex-wrap { animation-delay: 1.5s; }
+
+.hex-svg { width: 100%; height: 100%; }
+.hex-inner {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.hex-icon { font-size: 1.8rem; }
+.hex-label {
+  font-family: var(--font-m); font-size: 0.6rem; color: var(--text2);
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+
+.landing-cta {
+  font-family: var(--font-h); font-size: 0.85rem; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: #060d1a; background: var(--accent);
+  border: none; border-radius: 6px;
+  padding: 18px 52px; cursor: pointer;
+  transition: all 0.25s;
+  animation: fadeUp 0.8s ease 0.5s both;
+  position: relative; overflow: hidden;
+}
+.landing-cta::before {
+  content: ''; position: absolute; top: -50%; left: -60%;
+  width: 40%; height: 200%; background: rgba(255,255,255,0.2);
+  transform: skewX(-20deg); transition: left 0.4s;
+}
+.landing-cta:hover { background: var(--accent2); box-shadow: 0 0 30px rgba(0,210,190,0.5); transform: translateY(-2px); }
+.landing-cta:hover::before { left: 130%; }
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE 2 — AUTH
+═══════════════════════════════════════════════════════════ */
+#page-auth {
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, #071a2e 0%, var(--bg) 70%);
+}
+
+.auth-page-header { text-align: center; margin-bottom: 40px; animation: fadeUp 0.5s ease both; }
+.auth-page-label  { font-family: var(--font-m); font-size: 0.65rem; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+.auth-page-title  { font-family: var(--font-h); font-size: 2rem; font-weight: 700; color: var(--text1); letter-spacing: 2px; }
+
+.auth-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--rl); padding: 36px 40px;
+  width: 100%; max-width: 520px;
+  animation: fadeUp 0.5s ease 0.1s both;
+  position: relative; overflow: hidden;
+}
+.auth-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.auth-tabs { display: flex; background: var(--bg3); border-radius: 8px; padding: 4px; margin-bottom: 28px; gap: 4px; }
+.auth-tab {
+  flex: 1; font-family: var(--font-h); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 12px; border: none; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+  color: var(--text2); background: transparent;
+}
+.auth-tab.active { background: var(--accent); color: #060d1a; }
+
+.field-group { margin-bottom: 18px; }
+.field-label {
+  font-family: var(--font-m); font-size: 0.65rem; color: var(--text2);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; display: block;
+}
+.field-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--text3);
+  border-radius: 8px; color: var(--text1);
+  font-family: var(--font-m); font-size: 0.9rem;
+  padding: 13px 16px; outline: none; transition: border 0.2s;
+}
+.field-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,210,190,0.1); }
+.field-input::placeholder { color: var(--text3); }
+
+.auth-btn {
+  width: 100%; background: var(--accent); color: #060d1a;
+  border: none; border-radius: 8px;
+  font-family: var(--font-h); font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 15px; cursor: pointer;
+  margin-top: 8px; transition: all 0.2s;
+}
+.auth-btn:hover { background: var(--accent2); box-shadow: 0 0 20px rgba(0,210,190,0.35); }
+
+.auth-msg { border-radius: 6px; padding: 10px 14px; font-family: var(--font-b); font-size: 0.82rem; margin-top: 14px; display: none; }
+.auth-msg.error   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.25);  color: #fca5a5; display: block; }
+.auth-msg.success { background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.25);  color: #86efac; display: block; }
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE 3 — REGIONAL SETUP
+═══════════════════════════════════════════════════════════ */
+#page-setup {
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, #071a2e 0%, var(--bg) 70%);
+  padding: 40px 20px;
+}
+
+.setup-header { text-align: center; margin-bottom: 36px; animation: fadeUp 0.5s ease both; }
+.setup-label  { font-family: var(--font-m); font-size: 0.65rem; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+.setup-title  { font-family: var(--font-h); font-size: 2.2rem; font-weight: 700; color: var(--text1); letter-spacing: 1px; }
+
+.setup-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--rl); padding: 36px 40px;
+  width: 100%; max-width: 680px;
+  animation: fadeUp 0.5s ease 0.1s both;
+  position: relative;
+}
+.setup-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.setup-section-label {
+  font-family: var(--font-m); font-size: 0.65rem; color: var(--accent);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;
+}
+
+/* Language grid */
+.lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 28px; }
+.lang-btn {
+  background: var(--bg3); border: 1px solid var(--text3);
+  border-radius: 8px; color: var(--text2);
+  font-family: var(--font-b); font-size: 0.85rem;
+  padding: 10px 12px; cursor: pointer; transition: all 0.2s;
+  text-align: center;
+}
+.lang-btn:hover  { border-color: var(--accent); color: var(--accent); background: rgba(0,210,190,0.05); }
+.lang-btn.active { border-color: var(--accent); color: var(--text1); background: rgba(0,210,190,0.1); }
+
+/* City input */
+.city-input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg3); border: 1px solid var(--text3);
+  border-radius: 8px; padding: 0 16px;
+  transition: border 0.2s; margin-bottom: 20px;
+}
+.city-input-wrap:focus-within { border-color: var(--accent); }
+.city-pin { color: var(--accent); font-size: 1rem; }
+.city-input-field {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--text1); font-family: var(--font-h); font-size: 0.85rem;
+  letter-spacing: 2px; text-transform: uppercase; padding: 15px 0;
+}
+.city-input-field::placeholder { color: var(--text3); }
+
+.fetch-btn {
+  width: 100%; background: var(--accent); color: #060d1a;
+  border: none; border-radius: 8px;
+  font-family: var(--font-h); font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  padding: 16px; cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.fetch-btn:hover:not(:disabled) { background: var(--accent2); box-shadow: 0 0 24px rgba(0,210,190,0.4); }
+.fetch-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.setup-error {
+  background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 6px; padding: 10px 16px;
+  font-family: var(--font-b); font-size: 0.82rem; color: #fca5a5;
+  margin-top: 12px; display: none;
+}
+.setup-error.show { display: flex; align-items: center; gap: 8px; }
+
+/* Loading spinner */
+.spinner {
+  width: 16px; height: 16px; border: 2px solid rgba(0,210,190,0.3);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite; display: none;
+}
+.fetch-btn.loading .fetch-label { display: none; }
+.fetch-btn.loading .spinner { display: inline-block; }
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE 4 — MODULE SELECTION
+═══════════════════════════════════════════════════════════ */
+#page-modules {
+  align-items: center; justify-content: flex-start; padding: 60px 40px 80px;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, #071a2e 0%, var(--bg) 55%);
+}
+
+.modules-header { text-align: center; margin-bottom: 48px; width: 100%; animation: fadeUp 0.5s ease both; }
+.modules-label  { font-family: var(--font-m); font-size: 0.65rem; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+.modules-title  { font-family: var(--font-h); font-size: 2.4rem; font-weight: 700; color: var(--text1); letter-spacing: 1px; margin-bottom: 10px; }
+.modules-sub    { font-family: var(--font-b); font-size: 0.87rem; color: var(--text2); }
+
+/* stat bar */
+.stat-strip {
+  display: flex; gap: 1px; width: 100%; max-width: 900px;
+  background: var(--border); border-radius: 12px; overflow: hidden;
+  margin-bottom: 48px; animation: fadeUp 0.5s ease 0.1s both;
+}
+.stat-cell { flex:1; background:var(--card2); padding:16px 20px; text-align:center; }
+.stat-val  { font-family:var(--font-h); font-size:1.3rem; font-weight:700; line-height:1; }
+.stat-lbl  { font-family:var(--font-m); font-size:0.58rem; color:var(--text2); letter-spacing:1.5px; text-transform:uppercase; margin-top:5px; }
+
+/* Module cards grid */
+.modules-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; width: 100%; max-width: 900px;
+  animation: fadeUp 0.5s ease 0.15s both;
+}
+
+.mod-card {
+  background: var(--card); border: 1px solid rgba(0,210,190,0.15);
+  border-radius: 18px; padding: 32px 28px 28px;
+  cursor: pointer; transition: all 0.25s;
+  position: relative; overflow: hidden; text-align: center;
+}
+.mod-card::before {
+  content: ''; position: absolute; inset: 0;
+  border-radius: 18px; opacity: 0; transition: opacity 0.25s;
+  background: linear-gradient(135deg, rgba(0,210,190,0.04), transparent);
+}
+.mod-card:hover { border-color: rgba(0,210,190,0.5); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 30px rgba(0,210,190,0.08); }
+.mod-card:hover::before { opacity: 1; }
+
+.mod-icon-wrap {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(0,210,190,0.08); border: 1px solid rgba(0,210,190,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; margin: 0 auto 20px;
+  transition: all 0.25s;
+}
+.mod-card:hover .mod-icon-wrap { background: rgba(0,210,190,0.15); box-shadow: 0 0 20px rgba(0,210,190,0.2); }
+
+.mod-name {
+  font-family: var(--font-h); font-size: 0.9rem; font-weight: 600;
+  color: var(--text1); letter-spacing: 1px; margin-bottom: 8px;
+}
+.mod-desc { font-family: var(--font-b); font-size: 0.75rem; color: var(--text2); line-height: 1.6; margin-bottom: 16px; }
+.mod-tag {
+  display: inline-block; font-family: var(--font-m); font-size: 0.58rem;
+  color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase;
+  border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px;
+}
+
+/* bottom nav */
+.modules-bottom { display: flex; gap: 12px; margin-top: 36px; animation: fadeUp 0.5s ease 0.2s both; }
+.ghost-btn {
+  background: transparent; border: 1px solid var(--text3);
+  border-radius: 8px; color: var(--text2);
+  font-family: var(--font-m); font-size: 0.68rem; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 10px 20px;
+  cursor: pointer; transition: all 0.2s;
+}
+.ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Low-BW toggle */
+.bw-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.toggle-track {
+  width: 40px; height: 22px; border-radius: 11px;
+  background: var(--bg3); border: 1px solid var(--text3);
+  position: relative; transition: all 0.2s;
+}
+.toggle-track.on { background: rgba(0,210,190,0.2); border-color: var(--accent); }
+.toggle-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: var(--text3);
+  position: absolute; top: 2px; left: 2px; transition: all 0.2s;
+}
+.toggle-track.on .toggle-thumb { left: 20px; background: var(--accent); }
+.bw-label { font-family: var(--font-m); font-size: 0.65rem; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE 5 — MODULE VIEW
+═══════════════════════════════════════════════════════════ */
+#page-view { display: none; flex-direction: column; min-height: 100vh; }
+#page-view.active { display: flex; }
+
+/* Sticky nav */
+.view-nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(6,13,26,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 36px;
+  display: flex; align-items: center; gap: 14px;
+}
+.view-nav-back {
+  font-family: var(--font-m); font-size: 0.7rem; color: var(--text2);
+  letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 1px solid var(--text3); border-radius: 6px;
+  transition: all 0.2s;
+}
+.view-nav-back:hover { border-color: var(--accent); color: var(--accent); }
+.view-nav-sep   { color: var(--text3); }
+.view-nav-mod   { font-family: var(--font-h); font-size: 0.82rem; color: var(--text1); letter-spacing: 1px; }
+.view-nav-city  { font-family: var(--font-m); font-size: 0.7rem; color: var(--accent); margin-left: auto; }
+.bw-mode-badge  {
+  font-family: var(--font-m); font-size: 0.6rem; color: #f59e0b;
+  border: 1px solid rgba(245,158,11,0.3); border-radius: 4px;
+  padding: 3px 10px; letter-spacing: 1px; text-transform: uppercase;
+}
+
+.view-body { padding: 36px; flex: 1; }
+
+/* KPI row */
+.kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px 18px; text-align: center;
+  position: relative; overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+.kpi-card::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: var(--kpi-color, var(--accent));
+}
+.kpi-val { font-family: var(--font-h); font-size: 1.8rem; font-weight: 700; line-height: 1; color: var(--kpi-color, var(--accent)); }
+.kpi-unit{ font-family: var(--font-m); font-size: 0.8rem; color: var(--text2); }
+.kpi-lbl { font-family: var(--font-m); font-size: 0.58rem; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 6px; }
+
+/* Charts grid */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px;
+  animation: fadeUp 0.4s ease 0.1s both;
+}
+.chart-card.full { grid-column: 1/-1; }
+.chart-title {
+  font-family: var(--font-m); font-size: 0.65rem; color: var(--accent);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;
+}
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap.tall { height: 260px; }
+
+/* Info card */
+.info-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px 24px;
+  margin-bottom: 16px; animation: fadeUp 0.4s ease 0.15s both;
+}
+.info-label { font-family: var(--font-m); font-size: 0.62rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.info-text  { font-family: var(--font-b); font-size: 0.87rem; color: var(--text1); line-height: 1.7; }
+
+/* Alert */
+.alert-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;
+  animation: fadeUp 0.4s ease both;
+}
+.alert-type { font-family: var(--font-m); font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+.alert-msg  { font-family: var(--font-b); font-size: 0.82rem; color: var(--text2); }
+
+/* Sowing box */
+.sowing-card {
+  background: rgba(0,210,190,0.04); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px 24px; margin-bottom: 16px;
+}
+.sowing-season { font-family: var(--font-h); font-size: 0.8rem; color: var(--accent); letter-spacing: 1px; margin-bottom: 8px; }
+.sowing-crops  { font-family: var(--font-b); font-size: 0.87rem; color: var(--text1); margin-bottom: 10px; }
+.crop-tag { display: inline-block; background: rgba(0,210,190,0.1); border: 1px solid var(--border); border-radius: 4px; color: var(--accent); font-family: var(--font-m); font-size: 0.65rem; letter-spacing: 1px; padding: 3px 10px; margin: 2px; }
+
+/* Crop table */
+.data-table { width: 100%; border-collapse: collapse; font-family: var(--font-b); font-size: 0.82rem; }
+.data-table th { font-family: var(--font-m); font-size: 0.6rem; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+.data-table td { padding: 10px 14px; border-bottom: 1px solid rgba(0,210,190,0.05); color: var(--text1); }
+.data-table tr:hover td { background: rgba(0,210,190,0.03); }
+.status-OPTIMAL    { color: #22c55e; font-family: var(--font-m); font-size: 0.65rem; }
+.status-SUBOPTIMAL { color: #f59e0b; font-family: var(--font-m); font-size: 0.65rem; }
+.status-TOO\ COLD  { color: #6366f1; font-family: var(--font-m); font-size: 0.65rem; }
+
+/* Rec list */
+.rec-list { list-style: none; }
+.rec-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid rgba(0,210,190,0.05);
+  font-family: var(--font-b); font-size: 0.85rem; color: var(--text2);
+}
+.rec-item::before { content: '›'; color: var(--accent); font-size: 1.1rem; flex-shrink: 0; }
+
+/* Grid gauge */
+.gauge-bar { height: 6px; border-radius: 3px; background: var(--bg3); margin-bottom: 6px; overflow: hidden; }
+.gauge-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+
+/* Low-BW table */
+.bw-table-wrap { overflow-x: auto; }
+.bw-note { font-family: var(--font-m); font-size: 0.7rem; color: #f59e0b; letter-spacing: 1px; margin-bottom: 14px; }
+
+/* Loading overlay */
+.load-overlay {
+  position: fixed; inset: 0; background: rgba(6,13,26,0.9);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 999; display: none;
+}
+.load-overlay.show { display: flex; }
+.load-spinner {
+  width: 48px; height: 48px; border: 3px solid rgba(0,210,190,0.2);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.9s linear infinite; margin-bottom: 16px;
+}
+.load-text { font-family: var(--font-m); font-size: 0.75rem; color: var(--text2); letter-spacing: 2px; text-transform: uppercase; }
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .modules-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .hex-row { gap: 12px; }
+  .hex-wrap { width: 70px; height: 82px; }
+  .hex-icon { font-size: 1.2rem; }
+  .lang-grid { grid-template-columns: repeat(2,1fr); }
+  .stat-strip { flex-wrap: wrap; }
+  .modules-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="load-overlay" id="loadOverlay">
+  <div class="load-spinner"></div>
+  <div class="load-text" id="loadText">INITIALISING...</div>
+</div>
+
+<!-- Side dots -->
+<nav class="side-dots" id="sideDots">
+  <div class="side-dot active" onclick="goPage('landing')" title="Home"></div>
+  <div class="side-dot" onclick="goPage('auth')"    title="Login"></div>
+  <div class="side-dot" onclick="goPage('setup')"   title="Setup"></div>
+  <div class="side-dot" onclick="goPage('modules')" title="Modules"></div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 1 — LANDING
+═══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-landing">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+  <div class="landing-inner">
+    <div class="landing-badge">◉ SCIENTIFIC CLIMATE INTELLIGENCE PLATFORM</div>
+    <h1 class="landing-title">ECO CLIMATE<span class="landing-title-accent">INTELLIGENCE</span></h1>
+    <p class="landing-sub">A MULTI SECTORAL DECISION SUPPORT SYSTEM</p>
+    <div class="landing-divider"></div>
+    <div class="landing-live-badge">
+      <span class="live-dot"></span>
+      LIVE DATA · REAL SCIENTIFIC ALGORITHMS
+    </div>
+
+    <div class="hex-row">
+      <div class="hex-item">
+        <div class="hex-wrap">
+          <svg class="hex-svg" viewBox="0 0 100 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,2 98,27 98,89 50,114 2,89 2,27" fill="#0d1b2e" stroke="#00d2be" stroke-width="1.5"/>
+          </svg>
+          <div class="hex-inner"><span class="hex-icon">🌾</span></div>
+        </div>
+        <div class="hex-label">AGRI GDD</div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-wrap">
+          <svg class="hex-svg" viewBox="0 0 100 116" fill="none"><polygon points="50,2 98,27 98,89 50,114 2,89 2,27" fill="#0d1b2e" stroke="#00d2be" stroke-width="1.5"/></svg>
+          <div class="hex-inner"><span class="hex-icon">💧</span></div>
+        </div>
+        <div class="hex-label">HYDRO BALANCE</div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-wrap">
+          <svg class="hex-svg" viewBox="0 0 100 116" fill="none"><polygon points="50,2 98,27 98,89 50,114 2,89 2,27" fill="#0d1b2e" stroke="#00d2be" stroke-width="1.5"/></svg>
+          <div class="hex-inner"><span class="hex-icon">🚨</span></div>
+        </div>
+        <div class="hex-label">DISASTER RISK</div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-wrap">
+          <svg class="hex-svg" viewBox="0 0 100 116" fill="none"><polygon points="50,2 98,27 98,89 50,114 2,89 2,27" fill="#0d1b2e" stroke="#00d2be" stroke-width="1.5"/></svg>
+          <div class="hex-inner"><span class="hex-icon">🏙️</span></div>
+        </div>
+        <div class="hex-label">UHI INTENSITY</div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-wrap">
+          <svg class="hex-svg" viewBox="0 0 100 116" fill="none"><polygon points="50,2 98,27 98,89 50,114 2,89 2,27" fill="#0d1b2e" stroke="#00d2be" stroke-width="1.5"/></svg>
+          <div class="hex-inner"><span class="hex-icon">⚡</span></div>
+        </div>
+        <div class="hex-label">HDD / CDD</div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-wrap">
+          <svg class="hex-svg" viewBox="0 0 100 116" fill="none"><polygon points="50,2 98,27 98,89 50,114 2,89 2,27" fill="#0d1b2e" stroke="#00d2be" stroke-width="1.5"/></svg>
+          <div class="hex-inner"><span class="hex-icon">🔬</span></div>
+        </div>
+        <div class="hex-label">TREND ANALYSIS</div>
+      </div>
+    </div>
+
+    <button class="landing-cta" onclick="goPage('auth')">ENTER SYSTEM →</button>
+  </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 2 — AUTH
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-auth">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;">
+  <div class="auth-page-header">
+    <div class="auth-page-label">ACCESS PORTAL</div>
+    <div class="auth-page-title">Identity Verification</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">LOGIN</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">CREATE ACCOUNT</button>
+    </div>
+
+    <!-- Login form -->
+    <div id="form-login">
+      <div class="field-group">
+        <label class="field-label">EMAIL</label>
+        <input class="field-input" id="li-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="field-group">
+        <label class="field-label">PASSWORD</label>
+        <input class="field-input" id="li-pw" type="password" placeholder="••••••••">
+      </div>
+      <button class="auth-btn" onclick="doLogin()">LOGIN →</button>
+      <div class="auth-msg" id="li-msg"></div>
+    </div>
+
+    <!-- Signup form -->
+    <div id="form-signup" style="display:none;">
+      <div class="field-group">
+        <label class="field-label">FULL NAME</label>
+        <input class="field-input" id="su-name" type="text" placeholder="Your name">
+      </div>
+      <div class="field-group">
+        <label class="field-label">EMAIL</label>
+        <input class="field-input" id="su-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="field-group">
+        <label class="field-label">PASSWORD</label>
+        <input class="field-input" id="su-pw" type="password" placeholder="Min 6 characters">
+      </div>
+      <button class="auth-btn" onclick="doSignup()">CREATE ACCOUNT →</button>
+      <div class="auth-msg" id="su-msg"></div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 3 — REGIONAL SETUP
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-setup">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;">
+  <div class="setup-header">
+    <div class="setup-label">CONFIGURATION</div>
+    <div class="setup-title">Regional Setup</div>
+  </div>
+  <div class="setup-card">
+    <div class="setup-section-label">SELECT LANGUAGE</div>
+    <div class="lang-grid" id="langGrid">
+      <button class="lang-btn active" data-lang="en" onclick="selectLang(this,'en')">English</button>
+      <button class="lang-btn" data-lang="hi" onclick="selectLang(this,'hi')">हिंदी</button>
+      <button class="lang-btn" data-lang="ta" onclick="selectLang(this,'ta')">தமிழ்</button>
+      <button class="lang-btn" data-lang="te" onclick="selectLang(this,'te')">తెలుగు</button>
+      <button class="lang-btn" data-lang="mr" onclick="selectLang(this,'mr')">मराठी</button>
+      <button class="lang-btn" data-lang="bn" onclick="selectLang(this,'bn')">বাংলা</button>
+      <button class="lang-btn" data-lang="kn" onclick="selectLang(this,'kn')">ಕನ್ನಡ</button>
+      <button class="lang-btn" data-lang="ml" onclick="selectLang(this,'ml')">മലയാളം</button>
+      <button class="lang-btn" data-lang="pa" onclick="selectLang(this,'pa')">ਪੰਜਾਬੀ</button>
+      <button class="lang-btn" data-lang="gu" onclick="selectLang(this,'gu')">ગુજરાતી</button>
+      <button class="lang-btn" data-lang="or" onclick="selectLang(this,'or')">ଓଡ଼ିଆ</button>
+      <button class="lang-btn" data-lang="as" onclick="selectLang(this,'as')">অসমীয়া</button>
+    </div>
+
+    <div class="setup-section-label">LOCATION</div>
+    <div class="city-input-wrap">
+      <span class="city-pin">⊕</span>
+      <input class="city-input-field" id="cityInput" type="text" placeholder="ENTER CITY NAME" onkeydown="if(event.key==='Enter')fetchData()">
+    </div>
+
+    <!-- Low bandwidth toggle -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div class="bw-label" style="font-family:var(--font-m);font-size:0.65rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase;">LOW-BANDWIDTH MODE</div>
+      <div class="bw-toggle" onclick="toggleBW()">
+        <div class="toggle-track" id="bwTrack"><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+
+    <button class="fetch-btn" id="fetchBtn" onclick="fetchData()">
+      <span class="fetch-label">FETCH CLIMATE DATA</span>
+      <div class="spinner"></div>
+    </button>
+    <div class="setup-error" id="setupError"><span>⚠</span><span id="setupErrText"></span></div>
+  </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 4 — MODULE SELECTION
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-modules">
+  <div style="max-width:960px;width:100%;margin:0 auto;">
+  <div class="modules-header">
+    <div class="modules-label">SELECT MODULE</div>
+    <div class="modules-title">Decision Sectors</div>
+    <div class="modules-sub">Each module implements its own peer-reviewed scientific algorithm</div>
+  </div>
+
+  <div class="stat-strip" id="statStrip">
+    <div class="stat-cell"><div class="stat-val" style="color:#f97316;" id="s-temp">—°C</div><div class="stat-lbl">AVG TEMP (7D)</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:#ef4444;" id="s-max">—°C</div><div class="stat-lbl">MAX TEMP (7D)</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:#3b82f6;" id="s-min">—°C</div><div class="stat-lbl">MIN TEMP (7D)</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:#00d2be;" id="s-rain">— mm</div><div class="stat-lbl">RAIN (7D)</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:#a855f7;" id="s-rec">—</div><div class="stat-lbl">RECORDS</div></div>
+  </div>
+
+  <div class="modules-grid">
+    <div class="mod-card" onclick="openModule('agriculture')">
+      <div class="mod-icon-wrap">🌾</div>
+      <div class="mod-name">Agricultural Planning</div>
+      <div class="mod-desc">Sinusoidal GDD · Phenology Stages</div>
+      <div class="mod-tag">GDD — McMaster Method</div>
+    </div>
+    <div class="mod-card" onclick="openModule('water')">
+      <div class="mod-icon-wrap">💧</div>
+      <div class="mod-name">Water Resources</div>
+      <div class="mod-desc">Thornthwaite Balance · SPI Drought</div>
+      <div class="mod-tag">Hydro Balance Model</div>
+    </div>
+    <div class="mod-card" onclick="openModule('disaster')">
+      <div class="mod-icon-wrap">🚨</div>
+      <div class="mod-name">Disaster Management</div>
+      <div class="mod-desc">IMD Thresholds · Composite Risk Index</div>
+      <div class="mod-tag">Multi-Hazard Index</div>
+    </div>
+    <div class="mod-card" onclick="openModule('urban')">
+      <div class="mod-icon-wrap">🏙️</div>
+      <div class="mod-name">Urban Planning</div>
+      <div class="mod-desc">Oke UHI Model · DTR · Albedo</div>
+      <div class="mod-tag">UHI — Oke (1973)</div>
+    </div>
+    <div class="mod-card" onclick="openModule('energy')">
+      <div class="mod-icon-wrap">⚡</div>
+      <div class="mod-name">Energy Intelligence</div>
+      <div class="mod-desc">HDD/CDD · Variable Base · Load Model</div>
+      <div class="mod-tag">ASHRAE Degree-Day Method</div>
+    </div>
+    <div class="mod-card" onclick="openModule('climate')">
+      <div class="mod-icon-wrap">🔬</div>
+      <div class="mod-name">Climate Research</div>
+      <div class="mod-desc">Linear Regression · Mann-Kendall · Sen's Slope</div>
+      <div class="mod-tag">Trend Analysis</div>
+    </div>
+  </div>
+
+  <div class="modules-bottom">
+    <button class="ghost-btn" onclick="goPage('setup')">← CHANGE CITY</button>
+    <button class="ghost-btn" onclick="goPage('auth')">LOG OUT</button>
+    <div class="bw-toggle" onclick="toggleBW2()" style="margin-left:auto;">
+      <div class="toggle-track" id="bwTrack2"><div class="toggle-thumb"></div></div>
+      <div class="bw-label">LOW-BANDWIDTH</div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 5 — MODULE VIEW
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-view">
+  <nav class="view-nav">
+    <button class="view-nav-back" onclick="goPage('modules')">← ALL MODULES</button>
+    <span class="view-nav-sep">/</span>
+    <span class="view-nav-mod" id="viewNavMod">MODULE</span>
+    <span class="view-nav-city" id="viewNavCity"></span>
+    <span class="bw-mode-badge" id="bwBadge" style="display:none;">📶 LOW-BW MODE</span>
+  </nav>
+  <div class="view-body" id="viewBody">
+    <!-- Injected by JS -->
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const state = {
+  page: 'landing',
+  user: null,
+  lang: 'en',
+  city: '', lat: null, lon: null,
+  records: 0, start: '', end: '',
+  conditions: {},
+  lowBW: false,
+  charts: {},
+};
+
+const API = ''; // Same origin — FastAPI serves both
+
+// ═══════════════════════════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════════════════════════
+const PAGES = ['landing','auth','setup','modules','view'];
+
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  state.page = name;
+
+  // update dots
+  const idx = PAGES.indexOf(name);
+  document.querySelectorAll('.side-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  document.getElementById('sideDots').style.display = name==='view' ? 'none' : 'flex';
+
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.getElementById('form-login').style.display  = tab==='login'  ? 'block':'none';
+  document.getElementById('form-signup').style.display = tab==='signup' ? 'block':'none';
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-signup').classList.toggle('active', tab==='signup');
+}
+
+async function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const pw    = document.getElementById('li-pw').value;
+  const msg   = document.getElementById('li-msg');
+  msg.className = 'auth-msg';
+  if (!email||!pw) { showMsg(msg,'error','Please fill in all fields.'); return; }
+  try {
+    const r = await fetch(`${API}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+    const d = await r.json();
+    if (!r.ok) { showMsg(msg,'error',d.detail||'Login failed.'); return; }
+    state.user = d.name;
+    showMsg(msg,'success',`Welcome back, ${d.name}!`);
+    setTimeout(()=>goPage('setup'), 800);
+  } catch(e) { showMsg(msg,'error','Cannot reach server. Is backend running?'); }
+}
+
+async function doSignup() {
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pw    = document.getElementById('su-pw').value;
+  const msg   = document.getElementById('su-msg');
+  msg.className = 'auth-msg';
+  if (!name||!email||!pw) { showMsg(msg,'error','Please fill in all fields.'); return; }
+  if (pw.length<6)        { showMsg(msg,'error','Password must be at least 6 characters.'); return; }
+  try {
+    const r = await fetch(`${API}/api/auth/signup`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pw})});
+    const d = await r.json();
+    if (!r.ok) { showMsg(msg,'error',d.detail||'Signup failed.'); return; }
+    state.user = d.name;
+    showMsg(msg,'success',`Account created! Welcome, ${d.name}!`);
+    setTimeout(()=>goPage('setup'), 900);
+  } catch(e) { showMsg(msg,'error','Cannot reach server. Is backend running?'); }
+}
+
+function showMsg(el,type,text) {
+  el.className = `auth-msg ${type}`;
+  el.textContent = text;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETUP — LANGUAGE + CITY
+// ═══════════════════════════════════════════════════════════
+function selectLang(btn, lang) {
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  state.lang = lang;
+}
+
+function toggleBW() {
+  state.lowBW = !state.lowBW;
+  document.getElementById('bwTrack').classList.toggle('on', state.lowBW);
+  if (document.getElementById('bwTrack2'))
+    document.getElementById('bwTrack2').classList.toggle('on', state.lowBW);
+}
+function toggleBW2() { toggleBW(); }
+
+async function fetchData() {
+  const city = document.getElementById('cityInput').value.trim();
+  if (!city) { showSetupError('Please enter a city name.'); return; }
+  const btn = document.getElementById('fetchBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  hideSetupError();
+  try {
+    const r = await fetch(`${API}/api/fetch-city`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city})});
+    const d = await r.json();
+    if (!r.ok) { showSetupError(d.detail||'Failed to fetch.'); return; }
+    state.city = d.city; state.lat = d.lat; state.lon = d.lon;
+    state.records = d.records; state.start = d.start; state.end = d.end;
+    state.conditions = d.conditions;
+    updateStatStrip();
+    goPage('modules');
+  } catch(e) { showSetupError('Cannot reach server. Is backend running on port 8000?'); }
+  finally { btn.classList.remove('loading'); btn.disabled = false; }
+}
+
+function showSetupError(msg) {
+  const el = document.getElementById('setupError');
+  document.getElementById('setupErrText').textContent = msg;
+  el.classList.add('show');
+}
+function hideSetupError() { document.getElementById('setupError').classList.remove('show'); }
+
+function updateStatStrip() {
+  const c = state.conditions;
+  document.getElementById('s-temp').textContent = `${c.avg_temp??'—'}°C`;
+  document.getElementById('s-max').textContent  = `${c.max_temp??'—'}°C`;
+  document.getElementById('s-min').textContent  = `${c.min_temp??'—'}°C`;
+  document.getElementById('s-rain').textContent = `${c.total_prcp??'—'} mm`;
+  document.getElementById('s-rec').textContent  = (state.records||0).toLocaleString();
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODULE VIEW
+// ═══════════════════════════════════════════════════════════
+const MOD_META = {
+  agriculture: { icon:'🌾', name:'Agricultural Planning' },
+  water:       { icon:'💧', name:'Water Resources' },
+  disaster:    { icon:'🚨', name:'Disaster Management' },
+  urban:       { icon:'🏙️', name:'Urban Planning' },
+  energy:      { icon:'⚡', name:'Energy Intelligence' },
+  climate:     { icon:'🔬', name:'Climate Research' },
+};
+
+async function openModule(mod) {
+  const meta = MOD_META[mod];
+  document.getElementById('viewNavMod').textContent  = `${meta.icon} ${meta.name}`;
+  document.getElementById('viewNavCity').textContent = `📍 ${state.city} · ${state.start} – ${state.end}`;
+  const badge = document.getElementById('bwBadge');
+  badge.style.display = state.lowBW ? 'inline-block' : 'none';
+
+  goPage('view');
+  showLoader(`LOADING ${meta.name.toUpperCase()}...`);
+
+  try {
+    const r = await fetch(`${API}/api/module/${mod}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({city:state.city, lat:state.lat, lon:state.lon, low_bandwidth:state.lowBW})
+    });
+    const data = await r.json();
+    hideLoader();
+    destroyCharts();
+    renderModule(mod, data);
+  } catch(e) {
+    hideLoader();
+    document.getElementById('viewBody').innerHTML = `<div style="color:#ef4444;font-family:var(--font-m);padding:40px;">ERROR: Cannot reach backend. Is the server running?</div>`;
+  }
+}
+
+function destroyCharts() {
+  Object.values(state.charts).forEach(c=>{ try{c.destroy()}catch(e){} });
+  state.charts = {};
+}
+
+// ─── RENDER DISPATCHER ───────────────────────────────────
+function renderModule(mod, data) {
+  const fns = { agriculture:renderAgriculture, water:renderWater, disaster:renderDisaster,
+                urban:renderUrban, energy:renderEnergy, climate:renderClimate };
+  (fns[mod]||renderGeneric)(data);
+}
+
+// ─── KPI ROW ─────────────────────────────────────────────
+function kpiRowHTML(kpis) {
+  return `<div class="kpi-row">${kpis.map((k,i)=>`
+    <div class="kpi-card" style="--kpi-color:${k.color};animation-delay:${i*0.07}s;">
+      <div class="kpi-val">${k.value}<span class="kpi-unit">${k.unit||''}</span></div>
+      <div class="kpi-lbl">${k.label}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ─── LOW-BW TABLE ─────────────────────────────────────────
+function bwTableHTML(data) {
+  if (!data) return '';
+  const keys = Object.keys(data).filter(k=>k!=='labels');
+  const labels = data.labels||[];
+  return `<div class="bw-table-wrap"><div class="bw-note">📶 LOW-BANDWIDTH MODE — Charts disabled</div>
+    <table class="data-table"><thead><tr><th>PERIOD</th>${keys.map(k=>`<th>${k.toUpperCase()}</th>`).join('')}</tr></thead>
+    <tbody>${labels.map((l,i)=>`<tr><td>${l}</td>${keys.map(k=>`<td>${data[k][i]??'—'}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+// ─── AGRICULTURE ──────────────────────────────────────────
+function renderAgriculture(d) {
+  let html = kpiRowHTML(d.kpis);
+
+  // Sowing
+  const s = d.sowing;
+  html += `<div class="sowing-card">
+    <div class="sowing-season">🌿 ${s.season} SEASON</div>
+    <div class="sowing-crops">Recommended: ${s.crops.map(c=>`<span class="crop-tag">${c}</span>`).join('')}</div>
+    <div style="font-family:var(--font-m);font-size:0.68rem;color:var(--text2);">
+      7-day avg: <strong style="color:var(--accent);">${s.avg_temp}°C</strong> &nbsp;·&nbsp;
+      Frost risk: <strong style="color:${s.frost_risk==='HIGH'?'#ef4444':'#22c55e'};">${s.frost_risk}</strong>
+    </div></div>`;
+
+  // Charts
+  if (!state.lowBW && d.charts) {
+    html += `<div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">MONTHLY TEMPERATURE TREND</div><div class="chart-wrap"><canvas id="c-temp"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">MONTHLY PRECIPITATION</div><div class="chart-wrap"><canvas id="c-rain"></canvas></div></div>
+      <div class="chart-card full"><div class="chart-title">CUMULATIVE GDD — CURRENT YEAR (BASE 10°C)</div><div class="chart-wrap tall"><canvas id="c-gdd"></canvas></div></div>
+    </div>`;
+  } else if (d.charts) {
+    html += bwTableHTML(d.charts.monthly_temp);
+  }
+
+  // Crop table
+  if (d.crop_table && d.crop_table.length && !state.lowBW) {
+    html += `<div class="chart-card" style="margin-bottom:16px;">
+      <div class="chart-title">CROP TEMPERATURE SUITABILITY — CURRENT WEEK</div>
+      <table class="data-table"><thead><tr><th>CROP</th><th>BASE (°C)</th><th>GDD THIS WEEK</th><th>STATUS</th></tr></thead>
+      <tbody>${d.crop_table.map(r=>`<tr><td>${r.crop}</td><td>${r.base}</td><td>${r.gdd_week}</td><td class="status-${r.status}">${r.status}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  document.getElementById('viewBody').innerHTML = html;
+
+  if (!state.lowBW && d.charts) {
+    const ct = d.charts.monthly_temp;
+    state.charts.temp = mkLine('c-temp', ct.labels, [
+      {label:'Max',data:ct.tmax,color:'#ef4444'},{label:'Avg',data:ct.tavg,color:'#f97316'},{label:'Min',data:ct.tmin,color:'#3b82f6'}
+    ]);
+    state.charts.rain = mkBar('c-rain', d.charts.monthly_rain.labels, d.charts.monthly_rain.prcp, '#3b82f6');
+    if (d.charts.gdd_cumulative)
+      state.charts.gdd = mkArea('c-gdd', d.charts.gdd_cumulative.labels, d.charts.gdd_cumulative.values, '#22c55e');
+  }
+}
+
+// ─── WATER ────────────────────────────────────────────────
+function renderWater(d) {
+  let html = kpiRowHTML(d.kpis);
+  html += `<div class="info-card">
+    <div class="info-label">RISK ASSESSMENT</div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <div><span style="font-family:var(--font-m);font-size:0.68rem;color:var(--text2);">DROUGHT STATUS:</span>
+        <span style="font-family:var(--font-h);font-size:0.85rem;color:${d.risk.drought_color};margin-left:8px;">${d.risk.drought_label}</span></div>
+      <div><span style="font-family:var(--font-m);font-size:0.68rem;color:var(--text2);">FLOOD RISK:</span>
+        <span style="font-family:var(--font-h);font-size:0.85rem;color:${d.risk.flood_color};margin-left:8px;">${d.risk.flood_risk}</span>
+        <span style="font-family:var(--font-m);font-size:0.65rem;color:var(--text2);"> (${d.risk.flood_months} months >200mm)</span></div>
+    </div></div>`;
+
+  if (!state.lowBW && d.charts) {
+    html += `<div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">MONTHLY PRECIPITATION</div><div class="chart-wrap"><canvas id="c-rain"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">SPI-3 DROUGHT INDEX</div><div class="chart-wrap"><canvas id="c-spi"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">SEASONAL DISTRIBUTION</div><div class="chart-wrap"><canvas id="c-pie"></canvas></div></div>
+    </div>`;
+  } else { html += bwTableHTML(d.charts?.monthly_rain); }
+
+  document.getElementById('viewBody').innerHTML = html;
+
+  if (!state.lowBW && d.charts) {
+    state.charts.rain = mkBar('c-rain', d.charts.monthly_rain.labels, d.charts.monthly_rain.prcp, '#3b82f6');
+    if (d.charts.spi) state.charts.spi = mkBar('c-spi', d.charts.spi.labels, d.charts.spi.values, '#f59e0b', true);
+    if (d.charts.seasonal_pie) state.charts.pie = mkPie('c-pie', d.charts.seasonal_pie.labels, d.charts.seasonal_pie.values);
+  }
+}
+
+// ─── DISASTER ─────────────────────────────────────────────
+function renderDisaster(d) {
+  let html = kpiRowHTML(d.kpis);
+
+  // Alerts
+  html += '<div style="margin-bottom:16px;">';
+  d.alerts.forEach((a,i)=>{
+    html += `<div class="alert-item" style="border-left:3px solid ${a.color};animation-delay:${i*0.08}s;">
+      <div><div class="alert-type" style="color:${a.color};">${a.type}</div><div class="alert-msg">${a.msg}</div></div></div>`;
+  });
+  html += '</div>';
+
+  if (!state.lowBW && d.charts) {
+    html += `<div class="chart-grid">
+      <div class="chart-card full"><div class="chart-title">MONTHLY TEMPERATURE EXTREMES</div><div class="chart-wrap"><canvas id="c-ext"></canvas></div></div>
+    </div>`;
+  } else { html += bwTableHTML(d.charts?.temp_extremes); }
+
+  document.getElementById('viewBody').innerHTML = html;
+  if (!state.lowBW && d.charts?.temp_extremes) {
+    const te = d.charts.temp_extremes;
+    state.charts.ext = mkLine('c-ext', te.labels, [
+      {label:'Max Temp',data:te.tmax,color:'#ef4444'},{label:'Min Temp',data:te.tmin,color:'#3b82f6'}
+    ], 40, 10);
+  }
+}
+
+// ─── URBAN ────────────────────────────────────────────────
+function renderUrban(d) {
+  let html = kpiRowHTML(d.kpis);
+
+  // UHI gauge
+  const pct = Math.min((d.uhi.intensity/4.5)*100,100).toFixed(0);
+  html += `<div class="info-card">
+    <div class="info-label">URBAN HEAT ISLAND — ${d.uhi.severity}</div>
+    <div class="gauge-bar"><div class="gauge-fill" style="width:${pct}%;background:${d.uhi.color};"></div></div>
+    <div style="font-family:var(--font-m);font-size:0.65rem;color:var(--text2);">Estimated ${d.uhi.intensity}°C above rural baseline</div>
+    <ul class="rec-list" style="margin-top:14px;">${(d.recommendations||[]).map(r=>`<li class="rec-item">${r}</li>`).join('')}</ul>
+  </div>`;
+
+  if (!state.lowBW && d.charts) {
+    html += `<div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">MONTHLY TEMPERATURE</div><div class="chart-wrap"><canvas id="c-temp"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">DIURNAL TEMPERATURE RANGE</div><div class="chart-wrap"><canvas id="c-dtr"></canvas></div></div>
+    </div>`;
+  } else { html += bwTableHTML(d.charts?.monthly_temp); }
+
+  document.getElementById('viewBody').innerHTML = html;
+  if (!state.lowBW && d.charts) {
+    const ct = d.charts.monthly_temp;
+    state.charts.temp = mkLine('c-temp', ct.labels, [
+      {label:'Max',data:ct.tmax,color:'#ef4444'},{label:'Avg',data:ct.tavg,color:'#f97316'},{label:'Min',data:ct.tmin,color:'#3b82f6'}
+    ]);
+    if (d.charts.diurnal)
+      state.charts.dtr = mkBar('c-dtr', d.charts.diurnal.labels, d.charts.diurnal.values, '#8b5cf6');
+  }
+}
+
+// ─── ENERGY ───────────────────────────────────────────────
+function renderEnergy(d) {
+  let html = kpiRowHTML(d.kpis);
+
+  // Grid stress gauge
+  const pct = d.grid.score.toFixed(0);
+  html += `<div class="info-card">
+    <div class="info-label">GRID STRESS SCORE: ${pct}/100</div>
+    <div class="gauge-bar"><div class="gauge-fill" style="width:${pct}%;background:${d.grid.color};"></div></div>
+    <div style="display:flex;gap:24px;margin-top:16px;">
+      <div style="flex:1;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:14px;">
+        <div style="font-family:var(--font-m);font-size:0.62rem;color:#fde68a;letter-spacing:1px;margin-bottom:6px;">☀️ SOLAR POTENTIAL</div>
+        <div style="font-family:var(--font-h);font-size:0.95rem;color:var(--text1);">${d.renewables.solar}</div>
+      </div>
+      <div style="flex:1;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:8px;padding:14px;">
+        <div style="font-family:var(--font-m);font-size:0.62rem;color:#93c5fd;letter-spacing:1px;margin-bottom:6px;">🌬️ WIND POTENTIAL</div>
+        <div style="font-family:var(--font-h);font-size:0.95rem;color:var(--text1);">${d.renewables.wind}</div>
+      </div>
+    </div></div>`;
+
+  if (!state.lowBW && d.charts) {
+    html += `<div class="chart-grid">
+      <div class="chart-card full"><div class="chart-title">MONTHLY HDD vs CDD (BASE 18°C)</div><div class="chart-wrap"><canvas id="c-hdd"></canvas></div></div>
+    </div>`;
+  } else { html += bwTableHTML(d.charts?.hdd_cdd); }
+
+  document.getElementById('viewBody').innerHTML = html;
+  if (!state.lowBW && d.charts?.hdd_cdd) {
+    const h = d.charts.hdd_cdd;
+    state.charts.hdd = mkStackedBar('c-hdd', h.labels, [
+      {label:'HDD',data:h.hdd,color:'#3b82f6'},{label:'CDD',data:h.cdd,color:'#ef4444'}
+    ]);
+  }
+}
+
+// ─── CLIMATE ──────────────────────────────────────────────
+function renderClimate(d) {
+  let html = kpiRowHTML(d.kpis);
+
+  html += `<div class="info-card">
+    <div class="info-label">SCIENTIFIC INTERPRETATION</div>
+    <div class="info-text">${d.interpretation}</div>
+    <div style="margin-top:12px;font-family:var(--font-m);font-size:0.65rem;color:${d.trend.significant?'#22c55e':'#f59e0b'};">
+      ${d.trend.significant ? '✓ STATISTICALLY SIGNIFICANT (p < 0.05)' : '⚠ NOT YET SIGNIFICANT — LONGER RECORD NEEDED'}
+    </div></div>`;
+
+  if (!state.lowBW && d.charts) {
+    html += `<div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">ANNUAL TEMPERATURE + TREND LINE</div><div class="chart-wrap"><canvas id="c-ann"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">MONTHLY TEMPERATURE ANOMALY</div><div class="chart-wrap"><canvas id="c-anom"></canvas></div></div>
+      <div class="chart-card full"><div class="chart-title">ANNUAL PRECIPITATION TREND</div><div class="chart-wrap"><canvas id="c-ppt"></canvas></div></div>
+    </div>`;
+  } else { html += bwTableHTML(d.charts?.annual_temp); }
+
+  document.getElementById('viewBody').innerHTML = html;
+  if (!state.lowBW && d.charts) {
+    const at = d.charts.annual_temp;
+    state.charts.ann = mkLine('c-ann', at.labels.map(String), [
+      {label:'Avg Temp',data:at.tavg,color:'#f97316'},{label:'Trend',data:at.trend,color:'#7b61ff',dash:true}
+    ]);
+    if (d.charts.anomaly) {
+      const an = d.charts.anomaly;
+      state.charts.anom = mkBar('c-anom', an.labels, an.values, '#f59e0b', true);
+    }
+    if (d.charts.annual_rain) {
+      const ar = d.charts.annual_rain;
+      state.charts.ppt = mkBar('c-ppt', ar.labels.map(String), ar.values, '#3b82f6');
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHART HELPERS (Chart.js)
+// ═══════════════════════════════════════════════════════════
+const CHART_DEFAULTS = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend:{ labels:{ color:'#5a7a9a', font:{family:'Share Tech Mono',size:11}, boxWidth:12 } } },
+  scales: {
+    x: { ticks:{color:'#2a4060',font:{family:'Share Tech Mono',size:9},maxTicksLimit:12}, grid:{color:'rgba(0,210,190,0.04)'} },
+    y: { ticks:{color:'#2a4060',font:{family:'Share Tech Mono',size:9}},              grid:{color:'rgba(0,210,190,0.07)'} },
+  },
+};
+
+function mkLine(id, labels, datasets, hline1=null, hline2=null) {
+  const el = document.getElementById(id); if (!el) return null;
+  const annotations = {};
+  if (hline1) annotations.h1 = {type:'line',yMin:hline1,yMax:hline1,borderColor:'#ef4444',borderDash:[4,4],borderWidth:1};
+  if (hline2) annotations.h2 = {type:'line',yMin:hline2,yMax:hline2,borderColor:'#6366f1',borderDash:[4,4],borderWidth:1};
+  return new Chart(el, { type:'line',
+    data:{ labels, datasets: datasets.map(ds=>({
+      label:ds.label, data:ds.data,
+      borderColor:ds.color, backgroundColor:'transparent',
+      borderWidth:ds.dash?1.5:2, borderDash:ds.dash?[5,4]:[],
+      pointRadius:0, tension:0.35,
+    }))},
+    options:{...CHART_DEFAULTS}
+  });
+}
+
+function mkArea(id, labels, data, color) {
+  const el = document.getElementById(id); if (!el) return null;
+  return new Chart(el, { type:'line',
+    data:{ labels, datasets:[{ label:'GDD', data, borderColor:color,
+      backgroundColor:color+'22', fill:true, pointRadius:0, tension:0.4, borderWidth:2 }]},
+    options:{...CHART_DEFAULTS}
+  });
+}
+
+function mkBar(id, labels, data, color, signed=false) {
+  const el = document.getElementById(id); if (!el) return null;
+  return new Chart(el, { type:'bar',
+    data:{ labels, datasets:[{ label:'Value', data,
+      backgroundColor: signed
+        ? data.map(v=>v>=0?color+'cc':'#ef4444cc')
+        : color+'cc',
+      borderRadius:3, borderSkipped:false }]},
+    options:{...CHART_DEFAULTS}
+  });
+}
+
+function mkStackedBar(id, labels, datasets) {
+  const el = document.getElementById(id); if (!el) return null;
+  return new Chart(el, { type:'bar',
+    data:{ labels, datasets: datasets.map(ds=>({
+      label:ds.label, data:ds.data, backgroundColor:ds.color+'cc', borderRadius:3
+    }))},
+    options:{...CHART_DEFAULTS, scales:{
+      x:{stacked:true, ticks:{color:'#2a4060',font:{size:9},maxTicksLimit:12}, grid:{color:'rgba(0,210,190,0.04)'}},
+      y:{stacked:true, ticks:{color:'#2a4060',font:{size:9}}, grid:{color:'rgba(0,210,190,0.07)'}},
+    }}
+  });
+}
+
+function mkPie(id, labels, data) {
+  const el = document.getElementById(id); if (!el) return null;
+  return new Chart(el, { type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:['#3b82f6cc','#22c55ecc','#f59e0bcc','#6366f1cc'], borderWidth:0 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{color:'#5a7a9a',font:{family:'Share Tech Mono',size:10}} } } }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOADER
+// ═══════════════════════════════════════════════════════════
+function showLoader(text='LOADING...') {
+  document.getElementById('loadText').textContent = text;
+  document.getElementById('loadOverlay').classList.add('show');
+}
+function hideLoader() { document.getElementById('loadOverlay').classList.remove('show'); }
+
+// ── Init ──────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && state.page==='setup') fetchData();
+});
+</script>
+</body>
+</html>
